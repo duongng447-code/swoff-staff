@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Tạo Script Roblox</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #080c16; --bg2: #0f1524; --card: #151d32; --border: #253356;
+  --text: #e6edff; --muted: #8fa3c8; --accent: #4f9eff; --accent2: #a855f7;
+  --green: #22c55e; --red: #ef4444; --yellow: #fbbf24;
+}
+html, body {
+  background: var(--bg); color: var(--text);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh; overflow-x: hidden;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(900px 500px at 10% -10%, #4f9eff22, transparent),
+    radial-gradient(700px 400px at 90% 10%, #a855f722, transparent),
+    radial-gradient(600px 400px at 50% 100%, #22c55e11, transparent);
+}
+.app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 14px; padding-bottom: calc(env(safe-area-inset-bottom) + 20px); }
+.head {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  padding: 14px 16px; border-radius: 16px;
+  background: linear-gradient(135deg, #16203aee, #1e1535ee);
+  border: 1px solid var(--border);
+}
+.head .logo {
+  width: 44px; height: 44px; border-radius: 12px; flex: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: grid; place-items: center; font-size: 24px;
+  box-shadow: 0 4px 14px #4f9eff44;
+}
+.head h1 { font-size: 17px; font-weight: 900; letter-spacing: .2px; }
+.head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.chatBox {
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+  overflow: hidden; display: flex; flex-direction: column;
+  height: calc(100vh - 280px); min-height: 340px; max-height: 620px;
+}
+.chatHead {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: #121a2e; font-size: 12px; font-weight: 800;
+}
+.chatHead .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; box-shadow: 0 0 8px var(--green); }
+.chatLog { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.msg { display: flex; gap: 8px; max-width: 92%; animation: msgIn .3s ease both; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.msg .av {
+  width: 32px; height: 32px; border-radius: 10px; flex: none;
+  display: grid; place-items: center; font-size: 16px;
+  background: linear-gradient(135deg, #2a3f6f, #3b2a5f);
+}
+.msg.user .av { background: linear-gradient(135deg, #2a5f3f, #2f6f4a); }
+.msg .bubble {
+  padding: 10px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.5;
+  background: #0e1729; border: 1px solid var(--border);
+  word-break: break-word; white-space: pre-wrap;
+}
+.msg.user .bubble { background: #1a2b48; border-color: #2e4a78; }
+.msg .bubble code { background: #050810; padding: 1px 5px; border-radius: 5px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: #ffd54a; }
+.msg .bubble b { color: var(--accent); }
+.typing { display: flex; gap: 4px; padding: 4px 0; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: .4; animation: dot 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes dot { 0%, 60%, 100% { opacity: .4; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+.suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--border); background: #0c1322; }
+.sug {
+  padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg2); color: var(--text); font: 600 11.5px inherit;
+  cursor: pointer; transition: .15s;
+}
+.sug:hover { border-color: var(--accent); background: #182743; }
+.sug:active { transform: scale(.95); }
+.inputRow {
+  display: flex; gap: 8px; padding: 10px 12px;
+  border-top: 1px solid var(--border); background: #121a2e;
+}
+.inputRow textarea {
+  flex: 1; padding: 11px 13px; border-radius: 12px;
+  border: 1px solid var(--border); background: #0a1220;
+  color: var(--text); font: 14px inherit; resize: none;
+  min-height: 46px; max-height: 140px;
+}
+.inputRow textarea:focus { outline: none; border-color: var(--accent); }
+.sendBtn {
+  width: 46px; height: 46px; border-radius: 12px; border: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-size: 20px; cursor: pointer; flex: none;
+  display: grid; place-items: center; transition: .15s;
+}
+.sendBtn:active { transform: scale(.94); }
+.sendBtn[disabled] { opacity: .4; cursor: not-allowed; }
+.result { margin: 8px 0 4px; border: 1px solid var(--border); border-radius: 14px; background: #050810; overflow: hidden; }
+.result-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; background: #0d1526; border-bottom: 1px solid var(--border);
+  font-size: 11.5px; font-weight: 800; color: var(--muted);
+}
+.result-head .actions { display: flex; gap: 5px; }
+.result-head button {
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  padding: 4px 9px; border-radius: 7px; font: 600 11px inherit; cursor: pointer;
+  transition: .15s;
+}
+.result-head button:hover { border-color: var(--accent); }
+.result-head button.ok { background: var(--green); border-color: var(--green); color: #fff; }
+.result pre {
+  margin: 0; padding: 12px; font: 12px/1.55 ui-monospace, Menlo, Consolas, monospace;
+  color: #d4e0f7; overflow-x: auto; max-height: 300px; overflow-y: auto;
+  white-space: pre;
+}
+.welcome { text-align: center; padding: 20px 12px; }
+.welcome .big { font-size: 52px; margin-bottom: 8px; }
+.welcome h2 { font-size: 16px; margin-bottom: 6px; }
+.welcome p { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.welcome .examples { text-align: left; max-width: 420px; margin: 14px auto 0; }
+.welcome .examples b { color: var(--accent); font-size: 12px; display: block; margin-bottom: 6px; }
+.welcome .examples li { font-size: 12px; color: var(--muted); list-style: none; padding: 5px 10px; border-left: 2px solid var(--border); margin-bottom: 4px; cursor: pointer; transition: .15s; }
+.welcome .examples li:hover { border-color: var(--accent); color: var(--text); background: #ffffff06; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+  background: #0b1220; border: 1px solid var(--accent); padding: 9px 18px;
+  border-radius: 12px; font-size: 13px; font-weight: 600; opacity: 0;
+  transition: .25s; pointer-events: none; z-index: 99; max-width: 88vw; text-align: center;
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div class="logo">🤖</div>
+    <div style="flex:1;min-width:0">
+      <h1>AI Tạo Script Roblox</h1>
+      <p>Nhập mô tả bằng tiếng Việt → AI sinh script Lua</p>
+    </div>
+  </div>
+  <div class="chatBox">
+    <div class="chatHead">
+      <span><span class="dot"></span>Trợ lý AI đang hoạt động</span>
+      <span style="color:var(--muted)">Offline · Client-side</span>
+    </div>
+    <div class="chatLog" id="chatLog"></div>
+    <div class="suggestions" id="suggestions"></div>
+    <div class="inputRow">
+      <textarea id="input" placeholder="Mô tả script bạn muốn… VD: tạo script bay + esp + tự đào khoáng" rows="1"></textarea>
+      <button class="sendBtn" id="sendBtn">➤</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COMPONENTS = {
+  speed: { name: 'Tăng tốc độ', keywords: ['speed','nhanh','tốc độ','chạy nhanh','nhanh chân','speed boost','tăng tốc'], gen: (m) => `-- Tăng tốc độ di chuyển
+local speed = ${m.number || 60}
+local function applySpeed()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then char.Humanoid.WalkSpeed = speed end
+end
+applySpeed()
+LocalPlayer.CharacterAdded:Connect(function() task.wait(0.2); applySpeed() end)` },
+  jump: { name: 'Tăng lực nhảy', keywords: ['jump','nhảy','nhảy cao','jump power','sức nhảy'], gen: (m) => `-- Tăng lực nhảy
+local jump = ${m.number || 100}
+local function applyJump()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.UseJumpPower = true
+        char.Humanoid.JumpPower = jump
+    end
+end
+applyJump()
+LocalPlayer.CharacterAdded:Connect(function() task.wait(0.2); applyJump() end)` },
+  infjump: { name: 'Nhảy vô hạn', keywords: ['inf jump','nhảy vô hạn','infinite jump','nhảy liên tục','nhảy nhiều lần'], gen: () => `-- Nhảy vô hạn
+local UserInputService = game:GetService("UserInputService")
+UserInputService.JumpRequest:Connect(function()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then char.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping) end
+end)` },
+  fly: { name: 'Bay lượn', keywords: ['fly','bay','bay lượn','flymode','bay khắp','fly hack'], gen: (m) => `-- Bay lượn (WASD di chuyển, Space lên, Shift xuống)
+local SPEED = ${m.number || 80}
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local bodyVelocity, bodyGyro, flying = nil, nil, false
+local function startFly()
+    local char = LocalPlayer.Character; if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart"); if not hrp then return end
+    if bodyVelocity then bodyVelocity:Destroy() end
+    if bodyGyro then bodyGyro:Destroy() end
+    flying = true
+    bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.MaxForce = Vector3.new(1e5, 1e5, 1e5); bodyVelocity.Velocity = Vector3.zero; bodyVelocity.Parent = hrp
+    bodyGyro = Instance.new("BodyGyro")
+    bodyGyro.MaxTorque = Vector3.new(1e5, 1e5, 1e5); bodyGyro.P = 1e4; bodyGyro.Parent = hrp
+end
+startFly()
+LocalPlayer.CharacterAdded:Connect(function() task.wait(0.5); if flying then startFly() end end)
+RunService.RenderStepped:Connect(function()
+    if not flying or not bodyVelocity or not bodyVelocity.Parent then flying = false; return end
+    local cam = workspace.CurrentCamera; local dir = Vector3.zero
+    if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += cam.CFrame.LookVector end
+    if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= cam.CFrame.LookVector end
+    if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir -= cam.CFrame.RightVector end
+    if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir += cam.CFrame.RightVector end
+    if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.new(0, 1, 0) end
+    if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then dir -= Vector3.new(0, 1, 0) end
+    if dir.Magnitude > 0 then dir = dir.Unit end
+    bodyVelocity.Velocity = dir * SPEED
+    bodyGyro.CFrame = cam.CFrame
+end)` },
+  noclip: { name: 'No Clip', keywords: ['noclip','no clip','xuyên tường','đi xuyên','xuyên vật','xuyên đất'], gen: () => `-- Xuyên vật thể
+local RunService = game:GetService("RunService")
+RunService.Stepped:Connect(function()
+    local char = LocalPlayer.Character
+    if char then
+        for _, part in ipairs(char:GetDescendants()) do
+            if part:IsA("BasePart") and part.CanCollide then part.CanCollide = false end
+        end
+    end
+end)` },
+  esp: { name: 'ESP Highlight', keywords: ['esp','highlight','nhìn thấy người','xuyên thấy','soi','đánh dấu người','highlight người'], gen: () => `-- ESP Highlight người chơi khác
+local highlights = {}
+local function addESP(player)
+    if player == LocalPlayer then return end
+    local function applyToChar(char)
+        if highlights[player] then highlights[player]:Destroy() end
+        local hl = Instance.new("Highlight")
+        hl.Name = "ESP_" .. player.Name
+        hl.FillColor = Color3.fromRGB(255, 50, 50)
+        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+        hl.FillTransparency = 0.5; hl.OutlineTransparency = 0
+        hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+        hl.Parent = char
+        highlights[player] = hl
+    end
+    if player.Character then applyToChar(player.Character) end
+    player.CharacterAdded:Connect(applyToChar)
+end
+for _, plr in ipairs(Players:GetPlayers()) do addESP(plr) end
+Players.PlayerAdded:Connect(addESP)
+Players.PlayerRemoving:Connect(function(plr)
+    if highlights[plr] then highlights[plr]:Destroy(); highlights[plr] = nil end
+end)` },
+  fullbright: { name: 'Fullbright', keywords: ['fullbright','sáng','full sáng','bật đèn','phá sương','xoá sương','tăng sáng'], gen: () => `-- Fullbright (làm sáng toàn cảnh)
+local Lighting = game:GetService("Lighting")
+Lighting.Brightness = 2
+Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+Lighting.FogEnd = 100000
+Lighting.ClockTime = 12` },
+  fov: { name: 'Đổi FOV', keywords: ['fov','góc nhìn','camera','zoom','thu nhỏ','phóng to'], gen: (m) => `-- Thay đổi FOV
+workspace.CurrentCamera.FieldOfView = ${m.number || 100}` },
+  fps: { name: 'FPS Counter', keywords: ['fps','khung hình','đếm fps','fps counter','hiển thị fps'], gen: () => `-- Hiển thị FPS
+local RunService = game:GetService("RunService")
+local gui = Instance.new("ScreenGui")
+gui.Name = "FPSDisplay"; gui.ResetOnSpawn = false
+gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(0, 110, 0, 28)
+label.Position = UDim2.new(1, -120, 0, 10)
+label.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+label.BackgroundTransparency = 0.5
+label.TextColor3 = Color3.fromRGB(0, 255, 0)
+label.Text = "FPS: --"
+label.Font = Enum.Font.GothamBold; label.TextSize = 14
+label.Parent = gui
+local frames = 0; local lastTime = os.clock()
+RunService.RenderStepped:Connect(function()
+    frames = frames + 1
+    local now = os.clock()
+    if now - lastTime >= 1 then label.Text = "FPS: " .. frames; frames = 0; lastTime = now end
+end)` },
+  antiafk: { name: 'Anti-AFK', keywords: ['afk','anti afk','chống afk','không bị kick','chống kick','chống dis'], gen: () => `-- Chống AFK
+local VirtualUser = game:GetService("VirtualUser")
+LocalPlayer.Idled:Connect(function()
+    VirtualUser:CaptureController()
+    VirtualUser:ClickButton2(Vector2.new())
+end)` },
+  music: { name: 'Nhạc nền', keywords: ['nhạc','music','nhạc nền','sound','âm thanh','phát nhạc','nghe nhạc'], gen: (m) => `-- Phát nhạc nền
+local SoundService = game:GetService("SoundService")
+local old = SoundService:FindFirstChild("CustomMusic")
+if old then old:Destroy() end
+local sound = Instance.new("Sound")
+sound.Name = "CustomMusic"
+sound.SoundId = "rbxassetid://${m.number || 1837879082}"
+sound.Volume = 1; sound.Looped = true
+sound.Parent = SoundService
+sound:Play()` },
+  hitbox: { name: 'Mở rộng hitbox', keywords: ['hitbox','đánh xa','mở rộng hitbox','đánh trúng xa','to người'], gen: () => `-- Mở rộng hitbox
+local RunService = game:GetService("RunService")
+RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character; if not char then return end
+    local torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+    if torso and torso.Size.X < 8 then torso.Size = Vector3.new(8, 8, 8); torso.CanCollide = false end
+end)` },
+  reset: { name: 'Reset nhân vật', keywords: ['reset','hồi sinh','chết lại','reset nhân vật','tự sát'], gen: () => `-- Reset nhân vật
+local char = LocalPlayer.Character
+if char and char:FindFirstChild("Humanoid") then char.Humanoid.Health = 0 end` },
+  freeze: { name: 'Đóng băng', keywords: ['freeze','đóng băng','đứng im','khoá nhân vật'], gen: () => `-- Đóng băng nhân vật
+local char = LocalPlayer.Character
+if char then for _, part in ipairs(char:GetDescendants()) do if part:IsA("BasePart") then part.Anchored = true end end end` },
+  copyp: { name: 'Copy vị trí', keywords: ['copy pos','copy vị trí','lấy tọa độ','toạ độ','position','in vị trí'], gen: () => `-- Copy vị trí hiện tại
+local char = LocalPlayer.Character
+if char and char:FindFirstChild("HumanoidRootPart") then
+    local pos = char.HumanoidRootPart.Position
+    local text = string.format("%.1f, %.1f, %.1f", pos.X, pos.Y, pos.Z)
+    print("[Position] " .. text)
+    if setclipboard then pcall(setclipboard, text) end
+end` },
+  tp: { name: 'Teleport toạ độ', keywords: ['teleport','dịch chuyển','tp','tele','bay tới','đến chỗ'], gen: (m) => `-- Dịch chuyển tới tọa độ
+local pos = Vector3.new(${m.x || 0}, ${m.y || 50}, ${m.z || 0})
+local char = LocalPlayer.Character
+if char and char:FindFirstChild("HumanoidRootPart") then char.HumanoidRootPart.CFrame = CFrame.new(pos) end` },
+  tpplayer: { name: 'TP tới người chơi', keywords: ['tp người','teleport người','đến chỗ người','tp player','tới người chơi'], gen: (m) => `-- Dịch chuyển tới người chơi
+local TARGET_NAME = "${m.text || ''}"
+local target = Players:FindFirstChild(TARGET_NAME)
+if target and target.Character and LocalPlayer.Character then
+    local th = target.Character:FindFirstChild("HumanoidRootPart")
+    local mh = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if th and mh then mh.CFrame = th.CFrame + Vector3.new(0, 3, 0) end
+else warn("[AI] Không tìm thấy: " .. TARGET_NAME) end` },
+  autofarm: { name: 'Auto Farm', keywords: ['auto farm','tự động farm','tự farm','tự đào','đào khoáng','tự đánh','auto'], gen: () => `-- Auto Farm (tự tương tác ProximityPrompt gần nhất)
+local RunService = game:GetService("RunService")
+local lastAction = 0
+RunService.Heartbeat:Connect(function()
+    if tick() - lastAction < 1 then return end
+    lastAction = tick()
+    local char = LocalPlayer.Character; if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart"); if not hrp then return end
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("ProximityPrompt") and obj.Enabled then
+            local parent = obj.Parent
+            local targetPart = obj:FindFirstChildWhichIsA("BasePart") or (parent and parent:FindFirstChildWhichIsA("BasePart"))
+            if targetPart and (targetPart.Position - hrp.Position).Magnitude < 20 then fireproximityprompt(obj) end
+        end
+    end
+end)` },
+  aimbot: { name: 'Aimbot', keywords: ['aimbot','aim','ngắm','auto ngắm','khoá mục tiêu','bắn tự động'], gen: () => `-- Aimbot cơ bản
+local RunService = game:GetService("RunService")
+RunService.RenderStepped:Connect(function()
+    local cam = workspace.CurrentCamera
+    local char = LocalPlayer.Character; if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart"); if not hrp then return end
+    local closest, dist = nil, 500
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            local th = plr.Character:FindFirstChild("HumanoidRootPart")
+            if th then
+                local d = (th.Position - hrp.Position).Magnitude
+                if d < dist then closest = th; dist = d end
+            end
+        end
+    end
+    if closest then cam.CFrame = CFrame.new(cam.CFrame.Position, closest.Position) end
+end)` },
+  infstamina: { name: 'Vô hạn stamina', keywords: ['stamina','thể lực','vô hạn stamina','energy','năng lượng vô hạn'], gen: () => `-- Vô hạn thể lực
+local RunService = game:GetService("RunService")
+RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character; if not char then return end
+    for _, obj in ipairs(char:GetChildren()) do
+        if obj:IsA("ValueBase") and obj.Name:lower():find("stamina") then obj.Value = 100 end
+    end
+end)` },
+  infammo: { name: 'Vô hạn đạn', keywords: ['ammo','đạn','vô hạn đạn','infinite ammo','không hết đạn'], gen: () => `-- Vô hạn đạn
+local RunService = game:GetService("RunService")
+RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character; if not char then return end
+    for _, obj in ipairs(char:GetDescendants()) do
+        if obj:IsA("ValueBase") and (obj.Name:lower():find("ammo") or obj.Name:lower():find("magazine")) then obj.Value = 999 end
+    end
+end)` },
+};
+function normalize(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase(); }
+function parseInput(text) {
+  const t = normalize(text);
+  const found = new Set();
+  Object.keys(COMPONENTS).forEach(id => {
+    const comp = COMPONENTS[id];
+    for (const kw of comp.keywords) if (t.includes(normalize(kw))) { found.add(id); break; }
+  });
+  if (!found.size) {
+    const words = t.split(/[\s,.;]+/).filter(w => w.length > 2);
+    Object.keys(COMPONENTS).forEach(id => {
+      const comp = COMPONENTS[id];
+      for (const kw of comp.keywords) {
+        const kwNorm = normalize(kw);
+        if (words.some(w => kwNorm.includes(w) || w.includes(kwNorm))) { found.add(id); break; }
+      }
+    });
+  }
+  const nums = t.match(/\d+(\.\d+)?/g);
+  const number = nums ? parseFloat(nums[nums.length - 1]) : null;
+  const nameMatch = text.match(/(?:tới|đến|người chơi|player|tới chỗ|đến chỗ)\s+([A-Za-z0-9_]+)/i);
+  const textParam = nameMatch ? nameMatch[1] : '';
+  const coordMatch = text.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+  return { found: Array.from(found), number, text: textParam, x: coordMatch ? parseFloat(coordMatch[1]) : null, y: coordMatch ? parseFloat(coordMatch[2]) : null, z: coordMatch ? parseFloat(coordMatch[3]) : null };
+}
+function buildScript(parsed) {
+  if (!parsed.found.length) return null;
+  const lines = [];
+  lines.push('--[['); lines.push('    Roblox Script — Tạo bởi AI Roblox Script Generator');
+  lines.push('    Mô tả: ' + parsed.original); lines.push('    Ngày tạo: ' + new Date().toLocaleString('vi-VN'));
+  lines.push(']]'); lines.push('');
+  lines.push('-- ==== SERVICES ====');
+  lines.push('local Players = game:GetService("Players")');
+  lines.push('local LocalPlayer = Players.LocalPlayer');
+  lines.push('if not LocalPlayer then');
+  lines.push('    warn("[AI] Script chỉ chạy phía client (LocalScript hoặc executor).")');
+  lines.push('    return'); lines.push('end'); lines.push('');
+  parsed.found.forEach(id => {
+    const comp = COMPONENTS[id];
+    const m = { number: parsed.number, text: parsed.text, x: parsed.x, y: parsed.y, z: parsed.z };
+    try { lines.push('-- ==== ' + comp.name.toUpperCase() + ' ===='); lines.push(comp.gen(m)); lines.push(''); }
+    catch (e) { lines.push('-- Lỗi tạo ' + comp.name + ': ' + e.message); }
+  });
+  return lines.join('\n');
+}
+const chatLog = document.getElementById('chatLog');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('sendBtn');
+const suggestions = document.getElementById('suggestions');
+const toastEl = document.getElementById('toast');
+let history = [];
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => toastEl.classList.remove('on'), 1800); }
+function addMsg(who, html) {
+  const div = document.createElement('div'); div.className = 'msg ' + who;
+  const av = who === 'user' ? '🧑' : '🤖';
+  div.innerHTML = `<div class="av">${av}</div><div class="bubble">${html}</div>`;
+  chatLog.appendChild(div); chatLog.scrollTop = chatLog.scrollHeight; return div;
+}
+function addResultCard(code, title) {
+  const div = document.createElement('div'); div.className = 'msg bot';
+  div.innerHTML = `<div class="av">🤖</div><div class="bubble" style="padding:0;background:none;border:0;max-width:100%;"><div class="result"><div class="result-head"><span>📜 ${esc(title)}</span><div class="actions"><button data-copy>📋 Copy</button><button data-dl>💾 Tải .lua</button></div></div><pre>${esc(code)}</pre></div></div>`;
+  chatLog.appendChild(div); chatLog.scrollTop = chatLog.scrollHeight;
+  div.querySelector('[data-copy]').onclick = () => { copyText(code); const b = div.querySelector('[data-copy]'); b.textContent = '✅ Đã copy'; b.classList.add('ok'); setTimeout(() => { b.textContent = '📋 Copy'; b.classList.remove('ok'); }, 1500); };
+  div.querySelector('[data-dl]').onclick = () => {
+    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = 'roblox-script.lua'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000); toast('Đã tải roblox-script.lua');
+  };
+}
+function copyText(text) { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => fallbackCopy(text)); } else fallbackCopy(text); }
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
+}
+function showTyping() {
+  const div = document.createElement('div'); div.className = 'msg bot'; div.id = 'typing';
+  div.innerHTML = `<div class="av">🤖</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chatLog.appendChild(div); chatLog.scrollTop = chatLog.scrollHeight;
+}
+function hideTyping() { const t = document.getElementById('typing'); if (t) t.remove(); }
+
+const SUGGESTIONS = [
+  'Tạo script bay tốc độ 100 + noclip',
+  'Chạy nhanh 80 + nhảy cao 120',
+  'ESP nhìn xuyên tường + Fullbright',
+  'Auto farm + chống AFK',
+  'Aimbot + vô hạn đạn',
+  'Hiển thị FPS + đổi FOV 110'
+];
+function renderSuggestions() {
+  suggestions.innerHTML = SUGGESTIONS.map(s => `<button class="sug">${esc(s)}</button>`).join('');
+  suggestions.querySelectorAll('.sug').forEach(btn => {
+    btn.onclick = () => { input.value = btn.textContent; send(); };
+  });
+}
+function renderWelcome() {
+  chatLog.innerHTML = `<div class="welcome">
+    <div class="big">🤖</div>
+    <h2>Xin chào! Mình là AI Tạo Script Roblox</h2>
+    <p>Mô tả tính năng bạn muốn bằng tiếng Việt, mình sẽ ghép và xuất ngay file <code>.lua</code> hoàn chỉnh.</p>
+    <ul class="examples">
+      <b>Ví dụ nhanh (nhấn để thử):</b>
+      ${SUGGESTIONS.slice(0, 4).map(s => `<li>${esc(s)}</li>`).join('')}
+    </ul>
+  </div>`;
+  chatLog.querySelectorAll('.examples li').forEach(li => {
+    li.onclick = () => { input.value = li.textContent; send(); };
+  });
+}
+function send() {
+  const text = input.value.trim();
+  if (!text) return;
+  const welcome = chatLog.querySelector('.welcome');
+  if (welcome) welcome.remove();
+  input.value = ''; input.style.height = 'auto';
+  addMsg('user', esc(text));
+  sendBtn.disabled = true;
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    const parsed = parseInput(text);
+    parsed.original = text;
+    if (!parsed.found.length) {
+      addMsg('bot', 'Mình chưa nhận ra tính năng nào trong câu vừa rồi. Bạn thử dùng các từ khóa như: <code>bay</code>, <code>speed</code>, <code>jump</code>, <code>noclip</code>, <code>esp</code>, <code>fullbright</code>, <code>aimbot</code>, <code>auto farm</code>, <code>anti afk</code>, <code>fov</code>, <code>fps</code>, <code>vô hạn đạn</code>, <code>vô hạn stamina</code>, <code>tp</code>...');
+    } else {
+      const names = parsed.found.map(id => `<b>${COMPONENTS[id].name}</b>`).join(', ');
+      addMsg('bot', `Đã nhận diện ${parsed.found.length} tính năng: ${names}. Dưới đây là script của bạn:`);
+      const code = buildScript(parsed);
+      addResultCard(code, `roblox-script.lua (${parsed.found.length} tính năng)`);
+    }
+    sendBtn.disabled = false;
+  }, 450);
+}
+sendBtn.onclick = send;
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+});
+renderSuggestions();
+renderWelcome();
+</script>
+</body>
+</html>
