@@ -2,528 +2,805 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AI Tạo Script Roblox</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sword × Staff</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-:root {
-  --bg: #080c16; --bg2: #0f1524; --card: #151d32; --border: #253356;
-  --text: #e6edff; --muted: #8fa3c8; --accent: #4f9eff; --accent2: #a855f7;
-  --green: #22c55e; --red: #ef4444; --yellow: #fbbf24;
-}
-html, body {
-  background: var(--bg); color: var(--text);
-  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  min-height: 100vh; overflow-x: hidden;
-}
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(900px 500px at 10% -10%, #4f9eff22, transparent),
-    radial-gradient(700px 400px at 90% 10%, #a855f722, transparent),
-    radial-gradient(600px 400px at 50% 100%, #22c55e11, transparent);
-}
-.app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 14px; padding-bottom: calc(env(safe-area-inset-bottom) + 20px); }
-.head {
-  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
-  padding: 14px 16px; border-radius: 16px;
-  background: linear-gradient(135deg, #16203aee, #1e1535ee);
-  border: 1px solid var(--border);
-}
-.head .logo {
-  width: 44px; height: 44px; border-radius: 12px; flex: none;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  display: grid; place-items: center; font-size: 24px;
-  box-shadow: 0 4px 14px #4f9eff44;
-}
-.head h1 { font-size: 17px; font-weight: 900; letter-spacing: .2px; }
-.head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.chatBox {
-  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-  overflow: hidden; display: flex; flex-direction: column;
-  height: calc(100vh - 280px); min-height: 340px; max-height: 620px;
-}
-.chatHead {
-  padding: 10px 14px; border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
-  background: #121a2e; font-size: 12px; font-weight: 800;
-}
-.chatHead .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; box-shadow: 0 0 8px var(--green); }
-.chatLog { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.msg { display: flex; gap: 8px; max-width: 92%; animation: msgIn .3s ease both; }
-@keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.msg.user { align-self: flex-end; flex-direction: row-reverse; }
-.msg .av {
-  width: 32px; height: 32px; border-radius: 10px; flex: none;
-  display: grid; place-items: center; font-size: 16px;
-  background: linear-gradient(135deg, #2a3f6f, #3b2a5f);
-}
-.msg.user .av { background: linear-gradient(135deg, #2a5f3f, #2f6f4a); }
-.msg .bubble {
-  padding: 10px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.5;
-  background: #0e1729; border: 1px solid var(--border);
-  word-break: break-word; white-space: pre-wrap;
-}
-.msg.user .bubble { background: #1a2b48; border-color: #2e4a78; }
-.msg .bubble code { background: #050810; padding: 1px 5px; border-radius: 5px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: #ffd54a; }
-.msg .bubble b { color: var(--accent); }
-.typing { display: flex; gap: 4px; padding: 4px 0; }
-.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: .4; animation: dot 1.2s infinite; }
-.typing span:nth-child(2) { animation-delay: .2s; }
-.typing span:nth-child(3) { animation-delay: .4s; }
-@keyframes dot { 0%, 60%, 100% { opacity: .4; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
-.suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--border); background: #0c1322; }
-.sug {
-  padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
-  background: var(--bg2); color: var(--text); font: 600 11.5px inherit;
-  cursor: pointer; transition: .15s;
-}
-.sug:hover { border-color: var(--accent); background: #182743; }
-.sug:active { transform: scale(.95); }
-.inputRow {
-  display: flex; gap: 8px; padding: 10px 12px;
-  border-top: 1px solid var(--border); background: #121a2e;
-}
-.inputRow textarea {
-  flex: 1; padding: 11px 13px; border-radius: 12px;
-  border: 1px solid var(--border); background: #0a1220;
-  color: var(--text); font: 14px inherit; resize: none;
-  min-height: 46px; max-height: 140px;
-}
-.inputRow textarea:focus { outline: none; border-color: var(--accent); }
-.sendBtn {
-  width: 46px; height: 46px; border-radius: 12px; border: 0;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #fff; font-size: 20px; cursor: pointer; flex: none;
-  display: grid; place-items: center; transition: .15s;
-}
-.sendBtn:active { transform: scale(.94); }
-.sendBtn[disabled] { opacity: .4; cursor: not-allowed; }
-.result { margin: 8px 0 4px; border: 1px solid var(--border); border-radius: 14px; background: #050810; overflow: hidden; }
-.result-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 12px; background: #0d1526; border-bottom: 1px solid var(--border);
-  font-size: 11.5px; font-weight: 800; color: var(--muted);
-}
-.result-head .actions { display: flex; gap: 5px; }
-.result-head button {
-  border: 1px solid var(--border); background: var(--card); color: var(--text);
-  padding: 4px 9px; border-radius: 7px; font: 600 11px inherit; cursor: pointer;
-  transition: .15s;
-}
-.result-head button:hover { border-color: var(--accent); }
-.result-head button.ok { background: var(--green); border-color: var(--green); color: #fff; }
-.result pre {
-  margin: 0; padding: 12px; font: 12px/1.55 ui-monospace, Menlo, Consolas, monospace;
-  color: #d4e0f7; overflow-x: auto; max-height: 300px; overflow-y: auto;
-  white-space: pre;
-}
-.welcome { text-align: center; padding: 20px 12px; }
-.welcome .big { font-size: 52px; margin-bottom: 8px; }
-.welcome h2 { font-size: 16px; margin-bottom: 6px; }
-.welcome p { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
-.welcome .examples { text-align: left; max-width: 420px; margin: 14px auto 0; }
-.welcome .examples b { color: var(--accent); font-size: 12px; display: block; margin-bottom: 6px; }
-.welcome .examples li { font-size: 12px; color: var(--muted); list-style: none; padding: 5px 10px; border-left: 2px solid var(--border); margin-bottom: 4px; cursor: pointer; transition: .15s; }
-.welcome .examples li:hover { border-color: var(--accent); color: var(--text); background: #ffffff06; }
-.toast {
-  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
-  background: #0b1220; border: 1px solid var(--accent); padding: 9px 18px;
-  border-radius: 12px; font-size: 13px; font-weight: 600; opacity: 0;
-  transition: .25s; pointer-events: none; z-index: 99; max-width: 88vw; text-align: center;
-}
-.toast.on { opacity: 1; transform: translate(-50%, 0); }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+html, body { background: #05070e; color: #fff; font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; touch-action: none; width: 100%; height: 100%; }
+#game { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+#actions { position: fixed; right: 18px; bottom: 22px; display: flex; flex-direction: column; gap: 14px; z-index: 20; }
+#actions button { width: 78px; height: 78px; border-radius: 50%; border: 2px solid #ffffff44; background: #1a2540dd; color: #fff; font-size: 34px; cursor: pointer; transition: .1s; backdrop-filter: blur(6px); box-shadow: 0 4px 16px #000a; touch-action: manipulation; }
+#actions button:active { transform: scale(.92); background: #4f9effcc; }
+#actions #btnSword { border-color: #4f9eff88; }
+#actions #btnStaff { border-color: #a855f788; }
+#overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: #000a; backdrop-filter: blur(4px); }
+#overlay.hidden { display: none; }
+.panel { background: linear-gradient(160deg, #16203a, #1e1535); border: 1px solid #ffffff22; border-radius: 22px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px #000c; text-align: center; animation: panelIn .35s cubic-bezier(.2,1.5,.5,1); }
+@keyframes panelIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.panel.hidden { display: none; }
+.panel h1 { font-size: 26px; font-weight: 900; letter-spacing: .3px; margin-bottom: 8px; }
+.panel h2 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+.panel p { font-size: 13px; color: #8fa3c8; line-height: 1.55; margin-bottom: 18px; }
+.bigbtn { width: 100%; padding: 15px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #4f9eff, #a855f7); color: #fff; font: 800 16px inherit; cursor: pointer; box-shadow: 0 6px 20px #4f9eff44; transition: .15s; }
+.bigbtn:active { transform: scale(.97); }
+.upgrade-list { display: flex; flex-direction: column; gap: 8px; }
+.upbtn { width: 100%; padding: 12px 14px; border: 1px solid #ffffff22; border-radius: 12px; background: #0e1729; color: #fff; text-align: left; cursor: pointer; transition: .15s; font: inherit; }
+.upbtn:hover { border-color: #4f9eff; background: #16243f; }
+.upbtn:active { transform: scale(.98); }
+.upbtn b { display: block; font-size: 14px; color: #ffd54a; margin-bottom: 3px; }
+.upbtn small { display: block; font-size: 12px; color: #8fa3c8; }
+.hint { font-size: 11px; color: #667; margin-top: 10px; }
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="head">
-    <div class="logo">🤖</div>
-    <div style="flex:1;min-width:0">
-      <h1>AI Tạo Script Roblox</h1>
-      <p>Nhập mô tả bằng tiếng Việt → AI sinh script Lua</p>
-    </div>
+<canvas id="game"></canvas>
+
+<div id="actions">
+  <button id="btnSword">⚔️</button>
+  <button id="btnStaff">🔮</button>
+</div>
+
+<div id="overlay">
+  <div id="menu" class="panel">
+    <h1>⚔️ Sword × Staff 🔮</h1>
+    <p>Chém kiếm để hồi Mana · Bắn cầu phép từ xa · Sống sót qua các đợt quái.<br><br>
+    <b>Máy tính:</b> WASD di chuyển · Space / Chuột trái = Kiếm · E / Chuột phải = Trượng<br>
+    <b>Điện thoại:</b> Cần điều khiển bên trái · Nút ⚔️ 🔮 bên phải</p>
+    <button class="bigbtn" id="startBtn">▶ Bắt đầu</button>
   </div>
-  <div class="chatBox">
-    <div class="chatHead">
-      <span><span class="dot"></span>Trợ lý AI đang hoạt động</span>
-      <span style="color:var(--muted)">Offline · Client-side</span>
-    </div>
-    <div class="chatLog" id="chatLog"></div>
-    <div class="suggestions" id="suggestions"></div>
-    <div class="inputRow">
-      <textarea id="input" placeholder="Mô tả script bạn muốn… VD: tạo script bay + esp + tự đào khoáng" rows="1"></textarea>
-      <button class="sendBtn" id="sendBtn">➤</button>
-    </div>
+  <div id="upgrade" class="panel hidden">
+    <h2>✨ Chọn nâng cấp</h2>
+    <p>Đợt hoàn thành — chọn 1 nâng cấp:</p>
+    <div class="upgrade-list" id="upgradeList"></div>
+  </div>
+  <div id="gameover" class="panel hidden">
+    <h1>💀 Bạn đã gục ngã</h1>
+    <p id="goStats"></p>
+    <button class="bigbtn" id="restartBtn">🔄 Chơi lại</button>
   </div>
 </div>
-<div class="toast" id="toast"></div>
 
 <script>
-const COMPONENTS = {
-  speed: { name: 'Tăng tốc độ', keywords: ['speed','nhanh','tốc độ','chạy nhanh','nhanh chân','speed boost','tăng tốc'], gen: (m) => `-- Tăng tốc độ di chuyển
-local speed = ${m.number || 60}
-local function applySpeed()
-    local char = LocalPlayer.Character
-    if char and char:FindFirstChild("Humanoid") then char.Humanoid.WalkSpeed = speed end
-end
-applySpeed()
-LocalPlayer.CharacterAdded:Connect(function() task.wait(0.2); applySpeed() end)` },
-  jump: { name: 'Tăng lực nhảy', keywords: ['jump','nhảy','nhảy cao','jump power','sức nhảy'], gen: (m) => `-- Tăng lực nhảy
-local jump = ${m.number || 100}
-local function applyJump()
-    local char = LocalPlayer.Character
-    if char and char:FindFirstChild("Humanoid") then
-        char.Humanoid.UseJumpPower = true
-        char.Humanoid.JumpPower = jump
-    end
-end
-applyJump()
-LocalPlayer.CharacterAdded:Connect(function() task.wait(0.2); applyJump() end)` },
-  infjump: { name: 'Nhảy vô hạn', keywords: ['inf jump','nhảy vô hạn','infinite jump','nhảy liên tục','nhảy nhiều lần'], gen: () => `-- Nhảy vô hạn
-local UserInputService = game:GetService("UserInputService")
-UserInputService.JumpRequest:Connect(function()
-    local char = LocalPlayer.Character
-    if char and char:FindFirstChild("Humanoid") then char.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping) end
-end)` },
-  fly: { name: 'Bay lượn', keywords: ['fly','bay','bay lượn','flymode','bay khắp','fly hack'], gen: (m) => `-- Bay lượn (WASD di chuyển, Space lên, Shift xuống)
-local SPEED = ${m.number || 80}
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local bodyVelocity, bodyGyro, flying = nil, nil, false
-local function startFly()
-    local char = LocalPlayer.Character; if not char then return end
-    local hrp = char:FindFirstChild("HumanoidRootPart"); if not hrp then return end
-    if bodyVelocity then bodyVelocity:Destroy() end
-    if bodyGyro then bodyGyro:Destroy() end
-    flying = true
-    bodyVelocity = Instance.new("BodyVelocity")
-    bodyVelocity.MaxForce = Vector3.new(1e5, 1e5, 1e5); bodyVelocity.Velocity = Vector3.zero; bodyVelocity.Parent = hrp
-    bodyGyro = Instance.new("BodyGyro")
-    bodyGyro.MaxTorque = Vector3.new(1e5, 1e5, 1e5); bodyGyro.P = 1e4; bodyGyro.Parent = hrp
-end
-startFly()
-LocalPlayer.CharacterAdded:Connect(function() task.wait(0.5); if flying then startFly() end end)
-RunService.RenderStepped:Connect(function()
-    if not flying or not bodyVelocity or not bodyVelocity.Parent then flying = false; return end
-    local cam = workspace.CurrentCamera; local dir = Vector3.zero
-    if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += cam.CFrame.LookVector end
-    if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= cam.CFrame.LookVector end
-    if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir -= cam.CFrame.RightVector end
-    if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir += cam.CFrame.RightVector end
-    if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.new(0, 1, 0) end
-    if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then dir -= Vector3.new(0, 1, 0) end
-    if dir.Magnitude > 0 then dir = dir.Unit end
-    bodyVelocity.Velocity = dir * SPEED
-    bodyGyro.CFrame = cam.CFrame
-end)` },
-  noclip: { name: 'No Clip', keywords: ['noclip','no clip','xuyên tường','đi xuyên','xuyên vật','xuyên đất'], gen: () => `-- Xuyên vật thể
-local RunService = game:GetService("RunService")
-RunService.Stepped:Connect(function()
-    local char = LocalPlayer.Character
-    if char then
-        for _, part in ipairs(char:GetDescendants()) do
-            if part:IsA("BasePart") and part.CanCollide then part.CanCollide = false end
-        end
-    end
-end)` },
-  esp: { name: 'ESP Highlight', keywords: ['esp','highlight','nhìn thấy người','xuyên thấy','soi','đánh dấu người','highlight người'], gen: () => `-- ESP Highlight người chơi khác
-local highlights = {}
-local function addESP(player)
-    if player == LocalPlayer then return end
-    local function applyToChar(char)
-        if highlights[player] then highlights[player]:Destroy() end
-        local hl = Instance.new("Highlight")
-        hl.Name = "ESP_" .. player.Name
-        hl.FillColor = Color3.fromRGB(255, 50, 50)
-        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-        hl.FillTransparency = 0.5; hl.OutlineTransparency = 0
-        hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-        hl.Parent = char
-        highlights[player] = hl
-    end
-    if player.Character then applyToChar(player.Character) end
-    player.CharacterAdded:Connect(applyToChar)
-end
-for _, plr in ipairs(Players:GetPlayers()) do addESP(plr) end
-Players.PlayerAdded:Connect(addESP)
-Players.PlayerRemoving:Connect(function(plr)
-    if highlights[plr] then highlights[plr]:Destroy(); highlights[plr] = nil end
-end)` },
-  fullbright: { name: 'Fullbright', keywords: ['fullbright','sáng','full sáng','bật đèn','phá sương','xoá sương','tăng sáng'], gen: () => `-- Fullbright (làm sáng toàn cảnh)
-local Lighting = game:GetService("Lighting")
-Lighting.Brightness = 2
-Lighting.Ambient = Color3.fromRGB(255, 255, 255)
-Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
-Lighting.FogEnd = 100000
-Lighting.ClockTime = 12` },
-  fov: { name: 'Đổi FOV', keywords: ['fov','góc nhìn','camera','zoom','thu nhỏ','phóng to'], gen: (m) => `-- Thay đổi FOV
-workspace.CurrentCamera.FieldOfView = ${m.number || 100}` },
-  fps: { name: 'FPS Counter', keywords: ['fps','khung hình','đếm fps','fps counter','hiển thị fps'], gen: () => `-- Hiển thị FPS
-local RunService = game:GetService("RunService")
-local gui = Instance.new("ScreenGui")
-gui.Name = "FPSDisplay"; gui.ResetOnSpawn = false
-gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-local label = Instance.new("TextLabel")
-label.Size = UDim2.new(0, 110, 0, 28)
-label.Position = UDim2.new(1, -120, 0, 10)
-label.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-label.BackgroundTransparency = 0.5
-label.TextColor3 = Color3.fromRGB(0, 255, 0)
-label.Text = "FPS: --"
-label.Font = Enum.Font.GothamBold; label.TextSize = 14
-label.Parent = gui
-local frames = 0; local lastTime = os.clock()
-RunService.RenderStepped:Connect(function()
-    frames = frames + 1
-    local now = os.clock()
-    if now - lastTime >= 1 then label.Text = "FPS: " .. frames; frames = 0; lastTime = now end
-end)` },
-  antiafk: { name: 'Anti-AFK', keywords: ['afk','anti afk','chống afk','không bị kick','chống kick','chống dis'], gen: () => `-- Chống AFK
-local VirtualUser = game:GetService("VirtualUser")
-LocalPlayer.Idled:Connect(function()
-    VirtualUser:CaptureController()
-    VirtualUser:ClickButton2(Vector2.new())
-end)` },
-  music: { name: 'Nhạc nền', keywords: ['nhạc','music','nhạc nền','sound','âm thanh','phát nhạc','nghe nhạc'], gen: (m) => `-- Phát nhạc nền
-local SoundService = game:GetService("SoundService")
-local old = SoundService:FindFirstChild("CustomMusic")
-if old then old:Destroy() end
-local sound = Instance.new("Sound")
-sound.Name = "CustomMusic"
-sound.SoundId = "rbxassetid://${m.number || 1837879082}"
-sound.Volume = 1; sound.Looped = true
-sound.Parent = SoundService
-sound:Play()` },
-  hitbox: { name: 'Mở rộng hitbox', keywords: ['hitbox','đánh xa','mở rộng hitbox','đánh trúng xa','to người'], gen: () => `-- Mở rộng hitbox
-local RunService = game:GetService("RunService")
-RunService.Heartbeat:Connect(function()
-    local char = LocalPlayer.Character; if not char then return end
-    local torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
-    if torso and torso.Size.X < 8 then torso.Size = Vector3.new(8, 8, 8); torso.CanCollide = false end
-end)` },
-  reset: { name: 'Reset nhân vật', keywords: ['reset','hồi sinh','chết lại','reset nhân vật','tự sát'], gen: () => `-- Reset nhân vật
-local char = LocalPlayer.Character
-if char and char:FindFirstChild("Humanoid") then char.Humanoid.Health = 0 end` },
-  freeze: { name: 'Đóng băng', keywords: ['freeze','đóng băng','đứng im','khoá nhân vật'], gen: () => `-- Đóng băng nhân vật
-local char = LocalPlayer.Character
-if char then for _, part in ipairs(char:GetDescendants()) do if part:IsA("BasePart") then part.Anchored = true end end end` },
-  copyp: { name: 'Copy vị trí', keywords: ['copy pos','copy vị trí','lấy tọa độ','toạ độ','position','in vị trí'], gen: () => `-- Copy vị trí hiện tại
-local char = LocalPlayer.Character
-if char and char:FindFirstChild("HumanoidRootPart") then
-    local pos = char.HumanoidRootPart.Position
-    local text = string.format("%.1f, %.1f, %.1f", pos.X, pos.Y, pos.Z)
-    print("[Position] " .. text)
-    if setclipboard then pcall(setclipboard, text) end
-end` },
-  tp: { name: 'Teleport toạ độ', keywords: ['teleport','dịch chuyển','tp','tele','bay tới','đến chỗ'], gen: (m) => `-- Dịch chuyển tới tọa độ
-local pos = Vector3.new(${m.x || 0}, ${m.y || 50}, ${m.z || 0})
-local char = LocalPlayer.Character
-if char and char:FindFirstChild("HumanoidRootPart") then char.HumanoidRootPart.CFrame = CFrame.new(pos) end` },
-  tpplayer: { name: 'TP tới người chơi', keywords: ['tp người','teleport người','đến chỗ người','tp player','tới người chơi'], gen: (m) => `-- Dịch chuyển tới người chơi
-local TARGET_NAME = "${m.text || ''}"
-local target = Players:FindFirstChild(TARGET_NAME)
-if target and target.Character and LocalPlayer.Character then
-    local th = target.Character:FindFirstChild("HumanoidRootPart")
-    local mh = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if th and mh then mh.CFrame = th.CFrame + Vector3.new(0, 3, 0) end
-else warn("[AI] Không tìm thấy: " .. TARGET_NAME) end` },
-  autofarm: { name: 'Auto Farm', keywords: ['auto farm','tự động farm','tự farm','tự đào','đào khoáng','tự đánh','auto'], gen: () => `-- Auto Farm (tự tương tác ProximityPrompt gần nhất)
-local RunService = game:GetService("RunService")
-local lastAction = 0
-RunService.Heartbeat:Connect(function()
-    if tick() - lastAction < 1 then return end
-    lastAction = tick()
-    local char = LocalPlayer.Character; if not char then return end
-    local hrp = char:FindFirstChild("HumanoidRootPart"); if not hrp then return end
-    for _, obj in ipairs(workspace:GetDescendants()) do
-        if obj:IsA("ProximityPrompt") and obj.Enabled then
-            local parent = obj.Parent
-            local targetPart = obj:FindFirstChildWhichIsA("BasePart") or (parent and parent:FindFirstChildWhichIsA("BasePart"))
-            if targetPart and (targetPart.Position - hrp.Position).Magnitude < 20 then fireproximityprompt(obj) end
-        end
-    end
-end)` },
-  aimbot: { name: 'Aimbot', keywords: ['aimbot','aim','ngắm','auto ngắm','khoá mục tiêu','bắn tự động'], gen: () => `-- Aimbot cơ bản
-local RunService = game:GetService("RunService")
-RunService.RenderStepped:Connect(function()
-    local cam = workspace.CurrentCamera
-    local char = LocalPlayer.Character; if not char then return end
-    local hrp = char:FindFirstChild("HumanoidRootPart"); if not hrp then return end
-    local closest, dist = nil, 500
-    for _, plr in ipairs(Players:GetPlayers()) do
-        if plr ~= LocalPlayer and plr.Character then
-            local th = plr.Character:FindFirstChild("HumanoidRootPart")
-            if th then
-                local d = (th.Position - hrp.Position).Magnitude
-                if d < dist then closest = th; dist = d end
-            end
-        end
-    end
-    if closest then cam.CFrame = CFrame.new(cam.CFrame.Position, closest.Position) end
-end)` },
-  infstamina: { name: 'Vô hạn stamina', keywords: ['stamina','thể lực','vô hạn stamina','energy','năng lượng vô hạn'], gen: () => `-- Vô hạn thể lực
-local RunService = game:GetService("RunService")
-RunService.Heartbeat:Connect(function()
-    local char = LocalPlayer.Character; if not char then return end
-    for _, obj in ipairs(char:GetChildren()) do
-        if obj:IsA("ValueBase") and obj.Name:lower():find("stamina") then obj.Value = 100 end
-    end
-end)` },
-  infammo: { name: 'Vô hạn đạn', keywords: ['ammo','đạn','vô hạn đạn','infinite ammo','không hết đạn'], gen: () => `-- Vô hạn đạn
-local RunService = game:GetService("RunService")
-RunService.Heartbeat:Connect(function()
-    local char = LocalPlayer.Character; if not char then return end
-    for _, obj in ipairs(char:GetDescendants()) do
-        if obj:IsA("ValueBase") and (obj.Name:lower():find("ammo") or obj.Name:lower():find("magazine")) then obj.Value = 999 end
-    end
-end)` },
+(() => {
+'use strict';
+
+// ============ CANVAS ============
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.floor(W * DPR);
+  canvas.height = Math.floor(H * DPR);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ============ AUDIO ============
+let actx = null;
+function initAudio() {
+  if (actx) return;
+  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+}
+function beep(freq, dur, type, vol, delay) {
+  if (!actx) return;
+  const t = actx.currentTime + (delay || 0);
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = type || 'square';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol || 0.08, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+const sfx = {
+  sword: () => { beep(220, .12, 'sawtooth', .1); beep(110, .15, 'square', .06, .02); },
+  staff: () => { beep(660, .15, 'sine', .1); beep(880, .22, 'sine', .08, .06); },
+  hit: () => beep(150, .07, 'square', .12),
+  enemyHit: () => beep(300, .06, 'sawtooth', .08),
+  kill: () => { beep(520, .12, 'triangle', .1); beep(700, .16, 'triangle', .08, .05); },
+  hurt: () => { beep(120, .2, 'sawtooth', .15); },
+  wave: () => { beep(523, .14, 'triangle', .1); beep(659, .14, 'triangle', .1, .12); beep(784, .25, 'triangle', .12, .24); },
+  upgrade: () => { beep(659, .1, 'sine', .1); beep(880, .2, 'sine', .12, .08); },
+  gameover: () => { beep(400, .2, 'sawtooth', .12); beep(300, .3, 'sawtooth', .12, .2); beep(200, .55, 'sawtooth', .12, .5); },
+  nomano: () => beep(140, .08, 'square', .07),
 };
-function normalize(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase(); }
-function parseInput(text) {
-  const t = normalize(text);
-  const found = new Set();
-  Object.keys(COMPONENTS).forEach(id => {
-    const comp = COMPONENTS[id];
-    for (const kw of comp.keywords) if (t.includes(normalize(kw))) { found.add(id); break; }
-  });
-  if (!found.size) {
-    const words = t.split(/[\s,.;]+/).filter(w => w.length > 2);
-    Object.keys(COMPONENTS).forEach(id => {
-      const comp = COMPONENTS[id];
-      for (const kw of comp.keywords) {
-        const kwNorm = normalize(kw);
-        if (words.some(w => kwNorm.includes(w) || w.includes(kwNorm))) { found.add(id); break; }
-      }
-    });
+
+// ============ GAME STATE ============
+const G = {
+  state: 'menu',
+  player: null,
+  enemies: [],
+  projectiles: [],
+  slashes: [],
+  particles: [],
+  wave: 1,
+  score: 0,
+  kills: 0,
+  waveActive: false,
+  spawnQueue: [],
+  spawnTimer: 0,
+  time: 0,
+};
+let shakeAmt = 0;
+function shake(a) { shakeAmt = Math.max(shakeAmt, a); }
+
+// ============ INPUT ============
+const keys = {};
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (!keys[k]) {
+    if (k === ' ' || k === 'j') triggerSword();
+    if (k === 'e' || k === 'k') triggerStaff();
   }
-  const nums = t.match(/\d+(\.\d+)?/g);
-  const number = nums ? parseFloat(nums[nums.length - 1]) : null;
-  const nameMatch = text.match(/(?:tới|đến|người chơi|player|tới chỗ|đến chỗ)\s+([A-Za-z0-9_]+)/i);
-  const textParam = nameMatch ? nameMatch[1] : '';
-  const coordMatch = text.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
-  return { found: Array.from(found), number, text: textParam, x: coordMatch ? parseFloat(coordMatch[1]) : null, y: coordMatch ? parseFloat(coordMatch[2]) : null, z: coordMatch ? parseFloat(coordMatch[3]) : null };
+  keys[k] = true;
+  if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+canvas.addEventListener('mousedown', e => {
+  initAudio();
+  if (e.button === 0) triggerSword();
+  if (e.button === 2) triggerStaff();
+});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+// Joystick (touch left half)
+const joy = { active: false, id: null, baseX: 0, baseY: 0, dx: 0, dy: 0, radius: 62 };
+canvas.addEventListener('touchstart', e => {
+  initAudio();
+  for (const t of e.changedTouches) {
+    if (t.clientX < W / 2 && !joy.active) {
+      joy.active = true; joy.id = t.identifier;
+      joy.baseX = t.clientX; joy.baseY = t.clientY;
+      joy.dx = 0; joy.dy = 0;
+    }
+  }
+  e.preventDefault();
+}, { passive: false });
+canvas.addEventListener('touchmove', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === joy.id) {
+      const dx = t.clientX - joy.baseX;
+      const dy = t.clientY - joy.baseY;
+      const len = Math.hypot(dx, dy);
+      if (len > joy.radius) { joy.dx = dx / len; joy.dy = dy / len; }
+      else { joy.dx = dx / joy.radius; joy.dy = dy / joy.radius; }
+    }
+  }
+  e.preventDefault();
+}, { passive: false });
+function endTouch(e) {
+  for (const t of e.changedTouches) {
+    if (t.identifier === joy.id) { joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0; }
+  }
+  e.preventDefault();
 }
-function buildScript(parsed) {
-  if (!parsed.found.length) return null;
-  const lines = [];
-  lines.push('--[['); lines.push('    Roblox Script — Tạo bởi AI Roblox Script Generator');
-  lines.push('    Mô tả: ' + parsed.original); lines.push('    Ngày tạo: ' + new Date().toLocaleString('vi-VN'));
-  lines.push(']]'); lines.push('');
-  lines.push('-- ==== SERVICES ====');
-  lines.push('local Players = game:GetService("Players")');
-  lines.push('local LocalPlayer = Players.LocalPlayer');
-  lines.push('if not LocalPlayer then');
-  lines.push('    warn("[AI] Script chỉ chạy phía client (LocalScript hoặc executor).")');
-  lines.push('    return'); lines.push('end'); lines.push('');
-  parsed.found.forEach(id => {
-    const comp = COMPONENTS[id];
-    const m = { number: parsed.number, text: parsed.text, x: parsed.x, y: parsed.y, z: parsed.z };
-    try { lines.push('-- ==== ' + comp.name.toUpperCase() + ' ===='); lines.push(comp.gen(m)); lines.push(''); }
-    catch (e) { lines.push('-- Lỗi tạo ' + comp.name + ': ' + e.message); }
-  });
-  return lines.join('\n');
+canvas.addEventListener('touchend', endTouch, { passive: false });
+canvas.addEventListener('touchcancel', endTouch, { passive: false });
+
+// Action buttons
+function bindBtn(id, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); initAudio(); fn(); }, { passive: false });
+  el.addEventListener('mousedown', e => { e.preventDefault(); initAudio(); fn(); });
 }
-const chatLog = document.getElementById('chatLog');
-const input = document.getElementById('input');
-const sendBtn = document.getElementById('sendBtn');
-const suggestions = document.getElementById('suggestions');
-const toastEl = document.getElementById('toast');
-let history = [];
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => toastEl.classList.remove('on'), 1800); }
-function addMsg(who, html) {
-  const div = document.createElement('div'); div.className = 'msg ' + who;
-  const av = who === 'user' ? '🧑' : '🤖';
-  div.innerHTML = `<div class="av">${av}</div><div class="bubble">${html}</div>`;
-  chatLog.appendChild(div); chatLog.scrollTop = chatLog.scrollHeight; return div;
-}
-function addResultCard(code, title) {
-  const div = document.createElement('div'); div.className = 'msg bot';
-  div.innerHTML = `<div class="av">🤖</div><div class="bubble" style="padding:0;background:none;border:0;max-width:100%;"><div class="result"><div class="result-head"><span>📜 ${esc(title)}</span><div class="actions"><button data-copy>📋 Copy</button><button data-dl>💾 Tải .lua</button></div></div><pre>${esc(code)}</pre></div></div>`;
-  chatLog.appendChild(div); chatLog.scrollTop = chatLog.scrollHeight;
-  div.querySelector('[data-copy]').onclick = () => { copyText(code); const b = div.querySelector('[data-copy]'); b.textContent = '✅ Đã copy'; b.classList.add('ok'); setTimeout(() => { b.textContent = '📋 Copy'; b.classList.remove('ok'); }, 1500); };
-  div.querySelector('[data-dl]').onclick = () => {
-    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob); const a = document.createElement('a');
-    a.href = url; a.download = 'roblox-script.lua'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000); toast('Đã tải roblox-script.lua');
+bindBtn('btnSword', triggerSword);
+bindBtn('btnStaff', triggerStaff);
+
+// ============ PLAYER ============
+function createPlayer() {
+  return {
+    x: W / 2, y: H / 2, r: 17,
+    hp: 100, maxHp: 100,
+    mana: 50, maxMana: 50,
+    speed: 225,
+    swordDmg: 22, staffDmg: 18,
+    swordRange: 82, swordArc: Math.PI * 0.72,
+    swordCd: 0.4, swordCdTimer: 0,
+    staffCd: 0.36, staffCdTimer: 0,
+    staffCost: 12,
+    facing: 0,
+    invuln: 0, attackAnim: 0, staffAnim: 0,
+    regen: 1,
+    attackSpeed: 1,
+    lifesteal: 0,
+    armor: 0,
+    killCount: 0,
   };
 }
-function copyText(text) { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => fallbackCopy(text)); } else fallbackCopy(text); }
-function fallbackCopy(text) {
-  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
-  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
-}
-function showTyping() {
-  const div = document.createElement('div'); div.className = 'msg bot'; div.id = 'typing';
-  div.innerHTML = `<div class="av">🤖</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
-  chatLog.appendChild(div); chatLog.scrollTop = chatLog.scrollHeight;
-}
-function hideTyping() { const t = document.getElementById('typing'); if (t) t.remove(); }
 
-const SUGGESTIONS = [
-  'Tạo script bay tốc độ 100 + noclip',
-  'Chạy nhanh 80 + nhảy cao 120',
-  'ESP nhìn xuyên tường + Fullbright',
-  'Auto farm + chống AFK',
-  'Aimbot + vô hạn đạn',
-  'Hiển thị FPS + đổi FOV 110'
-];
-function renderSuggestions() {
-  suggestions.innerHTML = SUGGESTIONS.map(s => `<button class="sug">${esc(s)}</button>`).join('');
-  suggestions.querySelectorAll('.sug').forEach(btn => {
-    btn.onclick = () => { input.value = btn.textContent; send(); };
-  });
-}
-function renderWelcome() {
-  chatLog.innerHTML = `<div class="welcome">
-    <div class="big">🤖</div>
-    <h2>Xin chào! Mình là AI Tạo Script Roblox</h2>
-    <p>Mô tả tính năng bạn muốn bằng tiếng Việt, mình sẽ ghép và xuất ngay file <code>.lua</code> hoàn chỉnh.</p>
-    <ul class="examples">
-      <b>Ví dụ nhanh (nhấn để thử):</b>
-      ${SUGGESTIONS.slice(0, 4).map(s => `<li>${esc(s)}</li>`).join('')}
-    </ul>
-  </div>`;
-  chatLog.querySelectorAll('.examples li').forEach(li => {
-    li.onclick = () => { input.value = li.textContent; send(); };
-  });
-}
-function send() {
-  const text = input.value.trim();
-  if (!text) return;
-  const welcome = chatLog.querySelector('.welcome');
-  if (welcome) welcome.remove();
-  input.value = ''; input.style.height = 'auto';
-  addMsg('user', esc(text));
-  sendBtn.disabled = true;
-  showTyping();
-  setTimeout(() => {
-    hideTyping();
-    const parsed = parseInput(text);
-    parsed.original = text;
-    if (!parsed.found.length) {
-      addMsg('bot', 'Mình chưa nhận ra tính năng nào trong câu vừa rồi. Bạn thử dùng các từ khóa như: <code>bay</code>, <code>speed</code>, <code>jump</code>, <code>noclip</code>, <code>esp</code>, <code>fullbright</code>, <code>aimbot</code>, <code>auto farm</code>, <code>anti afk</code>, <code>fov</code>, <code>fps</code>, <code>vô hạn đạn</code>, <code>vô hạn stamina</code>, <code>tp</code>...');
-    } else {
-      const names = parsed.found.map(id => `<b>${COMPONENTS[id].name}</b>`).join(', ');
-      addMsg('bot', `Đã nhận diện ${parsed.found.length} tính năng: ${names}. Dưới đây là script của bạn:`);
-      const code = buildScript(parsed);
-      addResultCard(code, `roblox-script.lua (${parsed.found.length} tính năng)`);
+// ============ ENEMY TYPES ============
+const ENEMY_TYPES = {
+  slime:    { hp: 30,  dmg: 10, speed: 58,  r: 14, color: '#4ade80', score: 1 },
+  bat:      { hp: 20,  dmg: 8,  speed: 125, r: 12, color: '#a78bfa', score: 1 },
+  skeleton: { hp: 60,  dmg: 16, speed: 78,  r: 15, color: '#e5e7eb', score: 2 },
+  boss:     { hp: 320, dmg: 28, speed: 50,  r: 32, color: '#f87171', score: 10 },
+};
+
+function makeWaveSpawn(wave) {
+  const list = [];
+  const isBoss = wave % 5 === 0;
+  if (isBoss) {
+    list.push('boss');
+    const adds = Math.min(6, 2 + Math.floor(wave / 5));
+    for (let i = 0; i < adds; i++) list.push(i % 2 ? 'bat' : 'slime');
+  } else {
+    const baseCount = Math.min(20, 3 + Math.floor(wave * 1.3));
+    const types = ['slime'];
+    if (wave >= 2) types.push('bat');
+    if (wave >= 3) types.push('skeleton');
+    for (let i = 0; i < baseCount; i++) {
+      list.push(types[Math.floor(Math.random() * types.length)]);
     }
-    sendBtn.disabled = false;
-  }, 450);
+  }
+  return list;
 }
-sendBtn.onclick = send;
-input.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
-});
-input.addEventListener('input', () => {
-  input.style.height = 'auto';
-  input.style.height = Math.min(input.scrollHeight, 140) + 'px';
-});
-renderSuggestions();
-renderWelcome();
+
+function spawnEnemy(type) {
+  const def = ENEMY_TYPES[type];
+  const side = Math.floor(Math.random() * 4);
+  const pad = 50;
+  let x, y;
+  if (side === 0) { x = Math.random() * W; y = -pad; }
+  else if (side === 1) { x = W + pad; y = Math.random() * H; }
+  else if (side === 2) { x = Math.random() * W; y = H + pad; }
+  else { x = -pad; y = Math.random() * H; }
+  const scale = 1 + (G.wave - 1) * 0.14;
+  G.enemies.push({
+    type, x, y, r: def.r,
+    hp: Math.round(def.hp * scale), maxHp: Math.round(def.hp * scale),
+    dmg: def.dmg, speed: def.speed, color: def.color, score: def.score,
+    attackCd: 0, knockX: 0, knockY: 0, hitFlash: 0,
+    wobble: Math.random() * Math.PI * 2,
+  });
+}
+
+// ============ ATTACK ============
+function triggerSword() {
+  if (G.state !== 'playing' || !G.player) return;
+  const p = G.player;
+  if (p.swordCdTimer > 0) return;
+  p.swordCdTimer = p.swordCd / p.attackSpeed;
+  p.attackAnim = 1;
+  sfx.sword();
+  let hitAny = false;
+  for (let j = G.enemies.length - 1; j >= 0; j--) {
+    const e = G.enemies[j];
+    const dx = e.x - p.x, dy = e.y - p.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > p.swordRange + e.r) continue;
+    const ang = Math.atan2(dy, dx);
+    let diff = ang - p.facing;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    if (Math.abs(diff) > p.swordArc / 2) continue;
+    hitEnemy(e, p.swordDmg, true);
+    p.mana = Math.min(p.maxMana, p.mana + 6);
+    hitAny = true;
+  }
+  G.slashes.push({ x: p.x, y: p.y, angle: p.facing, life: 0.25, maxLife: 0.25, range: p.swordRange });
+  shake(hitAny ? 6 : 2);
+}
+function triggerStaff() {
+  if (G.state !== 'playing' || !G.player) return;
+  const p = G.player;
+  if (p.staffCdTimer > 0) return;
+  if (p.mana < p.staffCost) { sfx.nomano(); return; }
+  p.mana -= p.staffCost;
+  p.staffCdTimer = p.staffCd / p.attackSpeed;
+  p.staffAnim = 1;
+  sfx.staff();
+  const speed = 620;
+  G.projectiles.push({
+    x: p.x + Math.cos(p.facing) * 22,
+    y: p.y + Math.sin(p.facing) * 22,
+    vx: Math.cos(p.facing) * speed,
+    vy: Math.sin(p.facing) * speed,
+    dmg: p.staffDmg, life: 1.1, r: 11, isPlayer: true,
+  });
+}
+
+function hitEnemy(e, dmg, fromSword) {
+  e.hp -= dmg;
+  e.hitFlash = 1;
+  const p = G.player;
+  const ang = Math.atan2(e.y - p.y, e.x - p.x);
+  const kStr = fromSword ? 380 : 140;
+  e.knockX += Math.cos(ang) * kStr;
+  e.knockY += Math.sin(ang) * kStr;
+  sfx.enemyHit();
+  for (let i = 0; i < 5; i++) {
+    G.particles.push({
+      x: e.x, y: e.y,
+      vx: (Math.random() - .5) * 220,
+      vy: (Math.random() - .5) * 220,
+      life: .5, maxLife: .5, color: e.color, r: 3,
+    });
+  }
+  G.particles.push({ x: e.x, y: e.y - 12, vx: 0, vy: -55, life: .7, maxLife: .7, text: '-' + dmg, color: '#ffdd57' });
+  if (e.hp <= 0) killEnemy(e);
+}
+function killEnemy(e) {
+  G.score += e.score;
+  G.kills++;
+  const p = G.player;
+  if (p.lifesteal > 0) p.hp = Math.min(p.maxHp, p.hp + p.lifesteal);
+  sfx.kill();
+  for (let i = 0; i < 14; i++) {
+    G.particles.push({
+      x: e.x, y: e.y,
+      vx: (Math.random() - .5) * 320,
+      vy: (Math.random() - .5) * 320,
+      life: .7, maxLife: .7, color: e.color, r: 4,
+    });
+  }
+  const idx = G.enemies.indexOf(e);
+  if (idx >= 0) G.enemies.splice(idx, 1);
+}
+function damagePlayer(dmg) {
+  const p = G.player;
+  if (p.invuln > 0) return;
+  const real = Math.max(1, Math.round(dmg * (1 - p.armor)));
+  p.hp -= real;
+  p.invuln = 0.7;
+  sfx.hurt();
+  shake(12);
+  if (p.hp <= 0) { p.hp = 0; gameOver(); }
+}
+
+// ============ UPDATE ============
+function updatePlayer(dt) {
+  const p = G.player;
+  let mx = 0, my = 0;
+  if (keys['w'] || keys['arrowup']) my -= 1;
+  if (keys['s'] || keys['arrowdown']) my += 1;
+  if (keys['a'] || keys['arrowleft']) mx -= 1;
+  if (keys['d'] || keys['arrowright']) mx += 1;
+  if (joy.active) { mx += joy.dx; my += joy.dy; }
+  const len = Math.hypot(mx, my);
+  if (len > 1) { mx /= len; my /= len; }
+  if (len > 0.15) p.facing = Math.atan2(my, mx);
+  p.x += mx * p.speed * dt;
+  p.y += my * p.speed * dt;
+  p.x = Math.max(p.r, Math.min(W - p.r, p.x));
+  p.y = Math.max(p.r, Math.min(H - p.r, p.y));
+  p.swordCdTimer = Math.max(0, p.swordCdTimer - dt);
+  p.staffCdTimer = Math.max(0, p.staffCdTimer - dt);
+  p.invuln = Math.max(0, p.invuln - dt);
+  p.attackAnim = Math.max(0, p.attackAnim - dt * 5);
+  p.staffAnim = Math.max(0, p.staffAnim - dt * 5);
+  p.mana = Math.min(p.maxMana, p.mana + p.regen * dt);
+}
+function updateEnemy(e, dt) {
+  const p = G.player;
+  const dx = p.x - e.x, dy = p.y - e.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  e.wobble += dt * 4;
+  const nx = dx / dist, ny = dy / dist;
+  const sp = e.speed * (1 + (G.wave - 1) * 0.03);
+  e.x += nx * sp * dt + e.knockX * dt;
+  e.y += ny * sp * dt + e.knockY * dt;
+  const damp = Math.pow(0.0008, dt);
+  e.knockX *= damp; e.knockY *= damp;
+  e.attackCd -= dt;
+  if (dist < e.r + p.r + 4 && e.attackCd <= 0) {
+    e.attackCd = 1;
+    damagePlayer(e.dmg);
+  }
+  e.hitFlash = Math.max(0, e.hitFlash - dt * 5);
+}
+function updateProjectiles(dt) {
+  for (let i = G.projectiles.length - 1; i >= 0; i--) {
+    const pr = G.projectiles[i];
+    pr.x += pr.vx * dt;
+    pr.y += pr.vy * dt;
+    pr.life -= dt;
+    if (pr.life <= 0 || pr.x < -60 || pr.x > W + 60 || pr.y < -60 || pr.y > H + 60) {
+      G.projectiles.splice(i, 1); continue;
+    }
+    if (pr.isPlayer) {
+      let hit = false;
+      for (let j = G.enemies.length - 1; j >= 0; j--) {
+        const e = G.enemies[j];
+        if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.r + pr.r) {
+          hitEnemy(e, pr.dmg, false);
+          hit = true; break;
+        }
+      }
+      if (hit) G.projectiles.splice(i, 1);
+    }
+  }
+}
+function updateWave(dt) {
+  if (!G.waveActive) return;
+  if (G.spawnQueue.length > 0) {
+    G.spawnTimer -= dt;
+    if (G.spawnTimer <= 0) {
+      spawnEnemy(G.spawnQueue.shift());
+      G.spawnTimer = 0.32;
+    }
+  }
+  if (G.spawnQueue.length === 0 && G.enemies.length === 0) {
+    G.waveActive = false;
+    waveComplete();
+  }
+}
+function update(dt) {
+  updatePlayer(dt);
+  for (let i = G.enemies.length - 1; i >= 0; i--) updateEnemy(G.enemies[i], dt);
+  updateProjectiles(dt);
+  updateWave(dt);
+  for (let i = G.slashes.length - 1; i >= 0; i--) {
+    G.slashes[i].life -= dt;
+    if (G.slashes[i].life <= 0) G.slashes.splice(i, 1);
+  }
+  for (let i = G.particles.length - 1; i >= 0; i--) {
+    const pt = G.particles[i];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    if (!pt.text) { pt.vx *= Math.pow(0.001, dt); pt.vy *= Math.pow(0.001, dt); }
+    pt.life -= dt;
+    if (pt.life <= 0) G.particles.splice(i, 1);
+  }
+  shakeAmt *= Math.pow(0.001, dt);
+  if (shakeAmt < 0.15) shakeAmt = 0;
+  G.time += dt;
+}
+
+// ============ RENDER ============
+function drawBackground() {
+  const grad = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.75);
+  grad.addColorStop(0, '#1a2238');
+  grad.addColorStop(1, '#070a12');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#ffffff0a';
+  ctx.lineWidth = 1;
+  const tile = 64;
+  for (let x = 0; x < W; x += tile) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += tile) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  // vignette
+  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.7);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+}
+function drawPlayer(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  if (p.invuln > 0 && Math.floor(p.invuln * 25) % 2 === 0) ctx.globalAlpha = 0.55;
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, p.r * 0.78, p.r * 0.85, p.r * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+  // glow
+  const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r * 2.5);
+  gl.addColorStop(0, '#4f9eff44');
+  gl.addColorStop(1, 'rgba(79,158,255,0)');
+  ctx.fillStyle = gl;
+  ctx.beginPath(); ctx.arc(0, 0, p.r * 2.5, 0, Math.PI * 2); ctx.fill();
+  // body
+  ctx.fillStyle = '#4f9eff';
+  ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#1e3a5f';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // eyes
+  const fx = Math.cos(p.facing), fy = Math.sin(p.facing);
+  const ex = fx * 6, ey = fy * 6;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(ex - fy * 5, ey + fx * 5, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ex + fy * 5, ey - fx * 5, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.arc(ex - fy * 5 + fx, ey + fx * 5 + fy, 1.7, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ex + fy * 5 + fx, ey - fx * 5 + fy, 1.7, 0, Math.PI * 2); ctx.fill();
+  // sword swing
+  if (p.attackAnim > 0) {
+    const prog = 1 - p.attackAnim;
+    const a = p.facing - 0.75 + prog * 1.5;
+    const rr = p.r + 10;
+    ctx.save();
+    ctx.translate(Math.cos(a) * rr, Math.sin(a) * rr);
+    ctx.rotate(a);
+    ctx.fillStyle = '#e5e7eb';
+    ctx.fillRect(0, -3.5, 28, 7);
+    ctx.fillStyle = '#9ca3af';
+    ctx.fillRect(-7, -6, 7, 12);
+    ctx.fillStyle = '#ffd54a';
+    ctx.fillRect(28, -2, 5, 4);
+    ctx.restore();
+  }
+  // staff hand
+  if (p.staffAnim > 0) {
+    const a = p.facing + 0.4;
+    const rr = p.r + 6;
+    ctx.save();
+    ctx.translate(Math.cos(a) * rr, Math.sin(a) * rr);
+    ctx.rotate(a);
+    ctx.strokeStyle = '#8d6e63';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(14, 0); ctx.stroke();
+    ctx.fillStyle = '#a855f7';
+    ctx.beginPath(); ctx.arc(16, 0, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(16, 0, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawSlash(s) {
+  const t = s.life / s.maxLife;
+  const alpha = Math.min(1, t * 1.5);
+  ctx.save();
+  ctx.translate(s.x, s.y);
+  ctx.rotate(s.angle);
+  ctx.globalAlpha = alpha;
+  const half = s.range > 0 ? (Math.PI * 0.36) : 0.8;
+  const r = s.range * (0.75 + (1 - t) * 0.25);
+  // outer
+  ctx.fillStyle = '#a5d8ff';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, r, -half, half);
+  ctx.closePath();
+  ctx.fill();
+  // inner bright
+  ctx.globalAlpha = alpha * 0.75;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, r * 0.82, -half * 0.75, half * 0.75);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+function drawProjectile(pr) {
+  ctx.save();
+  ctx.translate(pr.x, pr.y);
+  // trail
+  ctx.fillStyle = '#ffdd5755';
+  ctx.beginPath(); ctx.arc(-pr.vx * 0.015, -pr.vy * 0.015, pr.r * 0.7, 0, Math.PI * 2); ctx.fill();
+  // glow
+  const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, pr.r * 2.2);
+  grd.addColorStop(0, '#fff3a1');
+  grd.addColorStop(0.5, '#ff9900');
+  grd.addColorStop(1, 'rgba(255,153,0,0)');
+  ctx.fillStyle = grd;
+  ctx.beginPath(); ctx.arc(0, 0, pr.r * 2.2, 0, Math.PI * 2); ctx.fill();
+  // core
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(0, 0, pr.r * 0.55, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function drawEnemy(e) {
+  ctx.save();
+  ctx.translate(e.x, e.y);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, e.r * 0.82, e.r * 0.85, e.r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+  const wob = Math.sin(e.wobble) * 1.5;
+  ctx.fillStyle = e.hitFlash > 0 ? '#fff' : e.color;
+  ctx.beginPath(); ctx.arc(0, wob, e.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#000000aa';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // eyes
+  ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.arc(-e.r * 0.32, wob - e.r * 0.18, e.r * 0.16, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(e.r * 0.32, wob - e.r * 0.18, e.r * 0.16, 0, Math.PI * 2); ctx.fill();
+  // horns for boss
+  if (e.type === 'boss') {
+    ctx.fillStyle = '#7f1d1d';
+    ctx.beginPath(); ctx.moveTo(-e.r * 0.6, wob - e.r * 0.6); ctx.lineTo(-e.r * 0.4, wob - e.r * 1.15); ctx.lineTo(-e.r * 0.15, wob - e.r * 0.7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(e.r * 0.6, wob - e.r * 0.6); ctx.lineTo(e.r * 0.4, wob - e.r * 1.15); ctx.lineTo(e.r * 0.15, wob - e.r * 0.7); ctx.fill();
+  }
+  // hp bar
+  if (e.hp < e.maxHp) {
+    const bw = Math.max(28, e.r * 2.2);
+    const by = -e.r - 14;
+    ctx.fillStyle = '#000a';
+    ctx.fillRect(-bw / 2, by, bw, 5);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(-bw / 2, by, bw * Math.max(0, e.hp / e.maxHp), 5);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-bw / 2, by, bw, 5);
+  }
+  ctx.restore();
+}
+function drawParticle(p) {
+  const t = Math.max(0, p.life / p.maxLife);
+  ctx.save();
+  ctx.globalAlpha = t;
+  if (p.text) {
+    ctx.fillStyle = p.color;
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 3;
+    ctx.strokeText(p.text, p.x, p.y);
+    ctx.fillText(p.text, p.x, p.y);
+  } else {
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * t, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawJoystick() {
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = '#4f9eff';
+  ctx.lineWidth = 3;
+  ctx.fillStyle = '#4f9eff22';
+  ctx.beginPath(); ctx.arc(joy.baseX, joy.baseY, joy.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  const kx = joy.baseX + joy.dx * joy.radius;
+  const ky = joy.baseY + joy.dy * joy.radius;
+  ctx.fillStyle = '#4f9eff';
+  ctx.beginPath(); ctx.arc(kx, ky, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff99';
+  ctx.beginPath(); ctx.arc(kx, ky, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function drawHUD() {
+  const p = G.player;
+  if (!p) return;
+  const x = 18, y = 18, bw = Math.min(220, W * 0.55), bh = 20;
+  // HP
+  ctx.fillStyle = '#000a';
+  ctx.fillRect(x, y, bw, bh);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(x, y, bw * Math.max(0, p.hp / p.maxHp), bh);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, bw, bh);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${Math.ceil(p.hp)} / ${Math.round(p.maxHp)}`, x + 8, y + bh / 2 + 1);
+  // Mana
+  const my = y + bh + 6;
+  ctx.fillStyle = '#000a';
+  ctx.fillRect(x, my, bw, bh);
+  ctx.fillStyle = '#4f9eff';
+  ctx.fillRect(x, my, bw * Math.max(0, p.mana / p.maxMana), bh);
+  ctx.strokeStyle = '#fff';
+  ctx.strokeRect(x, my, bw, bh);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(`${Math.floor(p.mana)} / ${Math.round(p.maxMana)}`, x + 8, my + bh / 2 + 1);
+  // Wave + Score
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 17px sans-serif';
+  ctx.fillText(`Wave ${G.wave}`, W - 18, 18);
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillStyle = '#ffd54a';
+  ctx.fillText(`⭐ ${G.score}`, W - 18, 40);
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#8fa3c8';
+  ctx.fillText(`Kills: ${G.kills}`, W - 18, 60);
+  // Wave spawn indicator
+  if (G.waveActive && G.spawnQueue.length > 0) {
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = '#ffd54a';
+    ctx.fillText(`Quái còn lại: ${G.spawnQueue.length + G.enemies.length}`, W / 2, 18);
+  }
+}
+function render() {
+  ctx.save();
+  if (shakeAmt > 0) {
+    ctx.translate((Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt);
+  }
+  drawBackground();
+  for (const s of G.slashes) drawSlash(s);
+  for (const pr of G.projectiles) drawProjectile(pr);
+  for (const e of G.enemies) drawEnemy(e);
+  if (G.player) drawPlayer(G.player);
+  for (const pt of G.particles) drawParticle(pt);
+  if (joy.active) drawJoystick();
+  ctx.restore();
+  drawHUD();
+}
+
+// ============ WAVE ============
+function startWave() {
+  G.waveActive = true;
+  G.spawnQueue = makeWaveSpawn(G.wave);
+  G.spawnTimer = 0.3;
+  sfx.wave();
+}
+function waveComplete() {
+  G.wave++;
+  // heal 15%
+  if (G.player) G.player.hp = Math.min(G.player.maxHp, G.player.hp + Math.round(G.player.maxHp * 0.15));
+  showUpgrades();
+}
+
+// ============ UPGRADES ============
+const UPGRADES = [
+  { name: '❤️ Thể lực +25', desc: 'Tăng HP tối đa 25', apply: () => { G.player.maxHp += 25; G.player.hp += 25; } },
+  { name: '⚔️ Sức Kiếm +6', desc: 'Tăng sát thương kiếm 6', apply: () => { G.player.swordDmg += 6; } },
+  { name: '🔮 Sức Trượng +5', desc: 'Tăng sát thương trượng 5', apply: () => { G.player.staffDmg += 5; } },
+  { name: '💙 Mana +25', desc: 'Tăng mana tối đa 25', apply: () => { G.player.maxMana += 25; G.player.mana += 25; } },
+  { name: '🏃 Tốc chạy +15%', desc: 'Di chuyển nhanh hơn 15%', apply: () => { G.player.speed *= 1.15; } },
+  { name: '⚡ Tốc đánh +12%', desc: 'Đánh nhanh hơn 12%', apply: () => { G.player.attackSpeed *= 1.12; } },
+  { name: '📏 Tầm kiếm +15', desc: 'Vươn xa hơn 15', apply: () => { G.player.swordRange += 15; } },
+  { name: '💠 Hồi Mana +1/s', desc: 'Tự hồi mana mỗi giây', apply: () => { G.player.regen += 1; } },
+  { name: '🩸 Hút máu +5', desc: 'Hồi 5 HP mỗi lần giết', apply: () => { G.player.lifesteal += 5; } },
+  { name: '🛡️ Giáp +10%', desc: 'Giảm 10% sát thương nhận', apply: () => { G.player.armor = Math.min(0.6, G.player.armor + 0.1); } },
+  { name: '💊 Hồi máu toàn bộ', desc: 'Hồi đầy HP', apply: () => { G.player.hp = G.player.maxHp; } },
+];
+function showUpgrades() {
+  G.state = 'upgrade';
+  const pool = [...UPGRADES].sort(() => Math.random() - .5).slice(0, 3);
+  const list = document.getElementById('upgradeList');
+  list.innerHTML = '';
+  pool.forEach(u => {
+    const b = document.createElement('button');
+    b.className = 'upbtn';
+    b.innerHTML = `<b>${u.name}</b><small>${u.desc}</small>`;
+    b.onclick = () => {
+      u.apply();
+      sfx.upgrade();
+      G.state = 'playing';
+      hideOverlay();
+      startWave();
+    };
+    list.appendChild(b);
+  });
+  showPanel('upgrade');
+}
+function showPanel(id) {
+  document.getElementById('overlay').classList.remove('hidden');
+  ['menu', 'upgrade', 'gameover'].forEach(x => document.getElementById(x).classList.toggle('hidden', x !== id));
+}
+function hideOverlay() {
+  document.getElementById('overlay').classList.add('hidden');
+}
+
+// ============ GAME FLOW ============
+function startGame() {
+  initAudio();
+  G.player = createPlayer();
+  G.enemies = []; G.projectiles = []; G.slashes = []; G.particles = [];
+  G.wave = 1; G.score = 0; G.kills = 0;
+  G.waveActive = false; G.spawnQueue = []; G.spawnTimer = 0;
+  G.state = 'playing';
+  hideOverlay();
+  startWave();
+}
+function gameOver() {
+  G.state = 'gameover';
+  sfx.gameover();
+  document.getElementById('goStats').innerHTML =
+    `Bạn sống được <b>${G.wave - 1} đợt</b><br>Điểm: <b>${G.score}</b> · Kills: <b>${G.kills}</b>`;
+  showPanel('gameover');
+}
+document.getElementById('startBtn').onclick = startGame;
+document.getElementById('restartBtn').onclick = startGame;
+
+// ============ LOOP ============
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  if (G.state === 'playing') update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+})();
 </script>
 </body>
 </html>
