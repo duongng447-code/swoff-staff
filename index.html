@@ -272,6 +272,9 @@ $('#charBtn').onclick = async () => {
   try {
     await set(ref(db, 'usernames/' + name), myUid);
     await update(ref(db, 'users/' + myUid), { username: name, xp: 0, level: 1, gold: 50, created: serverTimestamp() });
+    profile = (await get(ref(db, 'users/' + myUid))).val();
+    state = 'menu';
+    enterMenu();
     $('#charBtn').disabled = false;
   } catch (e) {
     $('#charBtn').disabled = false;
@@ -563,6 +566,7 @@ async function hostTick() {
 
 /* ============ INPUT ============ */
 window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
   if (!keys[k]) {
     if (k === ' ') triggerSword();
@@ -727,7 +731,7 @@ function renderChat(msgs) {
 function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 /* ============ UPDATE & RENDER ============ */
-function update(dt) {
+function updateGame(dt) {
   // Move local player
   let mx = 0, my = 0;
   if (keys['w'] || keys['arrowup']) my -= 1;
@@ -861,7 +865,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
   if (state === 'playing') {
-    update(dt);
+    updateGame(dt);
     render();
   } else {
     // still clear canvas
